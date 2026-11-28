@@ -1,0 +1,48 @@
+name: Build & Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:       # allow manual trigger
+
+jobs:
+  build-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs the toolchain pinned in rust-toolchain.toml — the same file
+      # local runs read, so CI and local builds use the same compiler.
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Download dependencies
+        run: make deps
+
+      # Builds with default features and with --no-default-features.
+      # librdkafka is built from source; no system library is installed.
+      - name: Build
+        run: make build
+
+      - name: Lint (rustfmt + clippy)
+        run: make lint
+
+      - name: Docs
+        run: make doc
+
+  # Builds with exactly the compiler `rust-version` in Cargo.toml promises.
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: msrv
+
+      - name: Build with the MSRV
+        run: make msrv

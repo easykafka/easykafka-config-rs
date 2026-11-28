@@ -1,0 +1,20 @@
+[package]
+name = "easykafka-config-macros"
+version = "0.1.0"
+description = "The #[binding] attribute of easykafka-config; use it through easykafka_config::binding"
+keywords = ["kafka", "compacted-topic", "macros"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+proc-macro = true
+
+[lints]
+workspace = true
+
+[dependencies]
+proc-macro2 = "1.0.107"
+quote = "1.0.47"
+syn = "3.0.10"

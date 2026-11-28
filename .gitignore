@@ -1,0 +1,44 @@
+# Cargo build output
+/target
+
+# Compiled binaries and libraries
+*.exe
+*.exe~
+*.dll
+*.so
+*.so.*
+*.dylib
+
+# Coverage (cargo-llvm-cov)
+lcov.info
+*.profraw
+*.profdata
+coverage/
+
+# Bookkeeping files `cargo install --root .` writes next to ./bin
+/.crates.toml
+/.crates2.json
+
+# IDE-specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build artifacts
+# NOTE: ./bin is not ignored here on purpose — its contents are ignored by
+# bin/.gitignore, which is itself tracked so the directory exists after clone.
+dist/
+build/
+
+# Development files
+*.log
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+*.tmp
+Thumbs.db

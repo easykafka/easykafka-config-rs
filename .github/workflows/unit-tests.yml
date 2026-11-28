@@ -1,0 +1,40 @@
+name: Unit Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:       # allow manual trigger
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Download dependencies
+        run: make deps
+
+      - name: Run unit tests
+        run: make test-unit
+
+  # Counterpart of Go's `-race`: the unit tests under ThreadSanitizer, on the
+  # nightly pinned in the Makefile. The unit tests run on fakes, so
+  # librdkafka's uninstrumented C code is not exercised.
+  unit-tests-tsan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: tsan
+
+      - name: Run unit tests under ThreadSanitizer
+        run: make test-unit-tsan

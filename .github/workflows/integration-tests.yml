@@ -1,0 +1,37 @@
+name: Integration Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:       # allow manual trigger
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read
+    env:
+      KAFKA_IMAGE: ghcr.io/${{ github.repository_owner }}/mirror-confluentinc-cp-kafka:7.5.0
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Download dependencies
+        run: make deps
+
+      - name: Run integration tests
+        run: make test-integration

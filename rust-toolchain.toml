@@ -1,0 +1,8 @@
+# The development toolchain: local builds, clippy and CI all run this compiler.
+# It equals the MSRV for now; the CI `msrv` job is the only one that builds with
+# another compiler (exactly `rust-version`), and `test-unit-tsan` uses a pinned
+# nightly.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

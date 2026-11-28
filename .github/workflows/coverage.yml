@@ -1,0 +1,56 @@
+name: Code Coverage
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:       # allow manual trigger
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read
+
+    env:
+      KAFKA_IMAGE: ghcr.io/${{ github.repository_owner }}/mirror-confluentinc-cp-kafka:7.5.0
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+
+      # cargo-llvm-cov is built from source into ./bin; cache it per pinned
+      # version (the pin lives in the Makefile).
+      - name: Cache pinned tools
+        uses: actions/cache@v6
+        with:
+          path: |
+            bin
+            .crates.toml
+            .crates2.json
+          key: tools-${{ runner.os }}-${{ hashFiles('Makefile', 'rust-toolchain.toml') }}
+
+      - name: Install pinned tools
+        run: make install-tools
+
+      - name: Run tests with coverage
+        run: make coverage
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          files: lcov.info
+          fail_ci_if_error: false
+          token: ${{ secrets.CODECOV_TOKEN }}
