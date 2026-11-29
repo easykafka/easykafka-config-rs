@@ -17,3 +17,5 @@
     clippy::too_many_lines,
     clippy::unreadable_literal
 )]
+
+mod context_test;

@@ -13,7 +13,7 @@
 
 mod binding;
 mod codec;
-mod context;
+pub mod context;
 mod detect;
 mod errors;
 mod loader;
