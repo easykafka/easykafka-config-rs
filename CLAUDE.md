@@ -64,8 +64,8 @@ macros/                            easykafka-config-macros: the #[binding] attri
 src/lib.rs                         crate docs (doc.go), lint settings, mod declarations, re-exports
 src/{store,binding,codec,loader,registration,options,observer,detect,errors}.rs
                                    one file per Go file of the root package
-src/context.rs, src/sentinel.rs    shared group: Context, Sentinel/is/BoxError; import nothing
-                                   from the rest of the crate
+src/context.rs                     shared group: Context; imports nothing from the rest of
+                                   the crate (it is copied into easykafka-rs)
 src/internal/driver/{config,consumer,errors,event,throttle}.rs
                                    Go's internal/driver: the only module that may name rdkafka
 examples/quickstart.rs             examples/quickstart/main.go (to come)
@@ -77,21 +77,24 @@ tests/README.md                    Go test → Rust test mapping
 ### The `test-seams` feature
 
 `internal` is `pub` and `#[doc(hidden)]` only with the `test-seams` feature, and `pub(crate)`
-otherwise — the counterpart of Go's `internal/`. The crate's dev-dependency on itself switches the
-feature on for every `cargo test`; never put `required-features` on the test targets (a plain
-`cargo test` would then skip them silently). The feature is unstable, outside semver, and left out of
-the docs.rs build.
+otherwise — the counterpart of Go's `internal/`. Besides the driver it carries `internal::errors`
+and `internal::driver::errors`, free functions forwarding to the crate-private error constructors,
+so the unit tests can build errors. The crate's dev-dependency on itself switches the feature on for
+every `cargo test`; never put `required-features` on the test targets (a plain `cargo test` would
+then skip them silently). The feature is unstable, outside semver, and left out of the docs.rs build.
 
 ## Rules
 
 - **Port, don't redesign.** Names, signatures and texts come from the API design; behaviour comes from
   the Go source. Error and log texts are copied **verbatim** from Go, including texts that name Go
-  options such as `WithBrokers`.
+  options such as `WithBrokers`. Values are formatted the Rust way: Go's `%q` becomes `{:?}` (of
+  `String::from_utf8_lossy` for raw bytes), and a `%s` duration becomes `{:?}` of the `Duration`.
 - **Generic library.** No name, topic or spec path of any service that uses the library, in code,
   tests or docs. Code and docs refer to "the maintainers' design documents", never link to them.
 - **Comments explain in plain words** and never cite decision or design-item numbers.
-- **Tests.** One table-driven test per unit (`rstest` with `#[case]`); no tests for trivial wiring or
-  thin wrappers. Test files hold tests only; one helper per file under `helpers/`; fakes carry a `Fake`
+- **Tests.** Table-driven tests (`rstest` with `#[case]`) only where they make the tests easier to
+  read, such as many cases with simple inputs and outputs; otherwise one test per scenario, reading
+  top to bottom. Decide case by case. No tests for trivial wiring or thin wrappers. Test files hold tests only; one helper per file under `helpers/`; fakes carry a `Fake`
   prefix. A ported test keeps its Go name in snake case without the `Test` prefix
   (`TestLoaderStartTwice` → `loader_start_twice`), and its file keeps the Go file name
   (`loader_test.go` → `loader_test.rs`). Tests reach the library only through its public paths plus

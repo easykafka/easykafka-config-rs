@@ -20,8 +20,9 @@ mod loader;
 mod observer;
 mod options;
 mod registration;
-mod sentinel;
 mod store;
+
+pub use errors::{BoxError, Error, ErrorKind};
 
 // Mirrors Go's `internal/`: reachable from outside only with the unstable
 // `test-seams` feature, which this crate's own tests switch on.

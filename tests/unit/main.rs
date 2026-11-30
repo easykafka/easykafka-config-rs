@@ -19,3 +19,4 @@
 )]
 
 mod context_test;
+mod errors_test;
