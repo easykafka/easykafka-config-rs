@@ -68,7 +68,7 @@ dtor = "1.0.7"
 pretty_assertions = "1.4.1"
 rstest = "0.29.0"
 syn = { version = "3.0.10", features = ["full", "visit"] }
-testcontainers = "0.27.3"
+testcontainers = "0.28.0"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "test-util"] }
 tracing-subscriber = { version = "0.3.23", features = ["json"] }
 trybuild = "1.0.125"
